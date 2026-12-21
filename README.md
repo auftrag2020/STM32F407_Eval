@@ -4,9 +4,10 @@ Minimal blinky for the **SEGGER Cortex-M Trace Reference Board** (STM32F407VE, 5
 12 MHz HSE) debugged with a **SEGGER J-Trace PRO**. No HAL or CMSIS: registers only, running on
 **FreeRTOS V11.3.3** with static allocation only (no heap).
 
-What it does: runs on the 16 MHz HSI. A 100 ms periodic FreeRTOS task (`BlinkTask`,
-`vTaskDelayUntil`) toggles LED0..LED2 (PA8..PA10) and prints a heartbeat over RTT
-(`blink N @ T ms`).
+What it does: runs on the 16 MHz HSI with four periodic FreeRTOS tasks (1 ms, 10 ms,
+100 ms, 1 s; `src/Os/os_tasks.c`). The 100 ms task blinks LED1 (PA8) and LED2 (PA9)
+in anti-phase; the 1 s task toggles LED3 (PA10) and prints a heartbeat over RTT
+(`blink N @ T ms`). LED1..LED3 are silkscreen LED0..LED2 on the board.
 
 ## FreeRTOS
 
@@ -72,10 +73,12 @@ can be read live with J-Link Commander `mem32`. Read peripheral registers (GPIOA
 cmake/arm-none-eabi-gcc.cmake   toolchain file
 linker/STM32F407VE.ld           memory map
 src/Startup/startup.c           vector table, .data/.bss init, FPU enable
-src/main.c                      init, 100 ms BlinkTask, start scheduler
+src/main.c                      init, create tasks, start scheduler
+src/App/App.c / App.h           App_Task1ms/10ms/100ms/1s bodies (LED1/2 100 ms, LED3 1 s)
 src/Config/FreeRTOSConfig.h     FreeRTOS configuration (static only)
 src/Os/os_hooks.c               idle/timer task memory, stack overflow hook
-src/McuDrv/Led/Led.c / Led.h    LED GPIO init and toggle
+src/Os/os_tasks.c / os_tasks.h  periodic tasks 1 ms/10 ms/100 ms/1 s, overrun counters
+src/McuDrv/Led/Led.c / Led.h    LED1..3 init, set, toggle (atomic BSRR)
 src/Os/FreeRTOS-Kernel          FreeRTOS kernel V11.3.3 + ARM_CM4F port
 src/Segger/rtt.c / rtt.h        minimal SEGGER-RTT-compatible up channel
 scripts/flash.ps1               J-Link flash + reset + go

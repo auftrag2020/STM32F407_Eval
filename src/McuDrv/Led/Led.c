@@ -11,8 +11,9 @@
 #define GPIO_BASE(n)    (0x40020000u + (n) * 0x400u)
 #define GPIO_MODER(n)   REG32(GPIO_BASE(n) + 0x00)
 #define GPIO_ODR(n)     REG32(GPIO_BASE(n) + 0x14)
+#define GPIO_BSRR(n)    REG32(GPIO_BASE(n) + 0x18) /* write 1: bit n sets, bit n+16 resets */
 
-volatile uint32_t g_blinks;
+static const uint8_t s_pin[LED_COUNT] = { LED1_PIN, LED2_PIN, LED3_PIN };
 
 void Led_Init(void)
 {
@@ -20,17 +21,31 @@ void Led_Init(void)
     (void)RCC_AHB1ENR; /* read back: wait for clock to come up */
 
     uint32_t moder = GPIO_MODER(LED_PORT);
-    for (uint32_t pin = 0; pin < 16; pin++) {
-        if (LED_MASK & (1u << pin)) {
-            moder &= ~(3u << (pin * 2));
-            moder |= (1u << (pin * 2)); /* general-purpose output */
-        }
+    for (uint32_t i = 0; i < LED_COUNT; i++) {
+        GPIO_BSRR(LED_PORT) = 1u << (s_pin[i] + 16u); /* off before enabling the output */
+        moder &= ~(3u << (s_pin[i] * 2u));
+        moder |= (1u << (s_pin[i] * 2u)); /* general-purpose output */
     }
     GPIO_MODER(LED_PORT) = moder;
 }
 
-uint32_t Led_Blink(void)
+void Led_Set(LedId led, uint32_t on)
 {
-    GPIO_ODR(LED_PORT) ^= LED_MASK;
-    return ++g_blinks;
+    if (led >= LED_COUNT) {
+        return;
+    }
+    GPIO_BSRR(LED_PORT) = on ? (1u << s_pin[led]) : (1u << (s_pin[led] + 16u));
+}
+
+uint32_t Led_Get(LedId led)
+{
+    if (led >= LED_COUNT) {
+        return 0u;
+    }
+    return (GPIO_ODR(LED_PORT) >> s_pin[led]) & 1u;
+}
+
+void Led_Toggle(LedId led)
+{
+    Led_Set(led, !Led_Get(led));
 }
