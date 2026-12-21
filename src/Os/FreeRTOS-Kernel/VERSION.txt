@@ -1,0 +1,2 @@
+FreeRTOS-Kernel V11.3.3 (git tag V11.3.3, https://github.com/FreeRTOS/FreeRTOS-Kernel), MIT license.
+Copied: kernel core *.c, include/, portable/GCC/ARM_CM4F. No heap_x.c: the app uses static allocation only.

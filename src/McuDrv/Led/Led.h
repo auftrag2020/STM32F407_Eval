@@ -20,6 +20,4 @@ void Led_Init(void);
 /* Toggle all LEDs once and return the updated toggle count. */
 uint32_t Led_Blink(void);
 
-void hello_test(void);
-
 #endif /* LED_H */

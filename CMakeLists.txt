@@ -17,8 +17,9 @@ file(GLOB_RECURSE APP_SOURCES
     ${CMAKE_SOURCE_DIR}/src/*.h
 )
 
-# Every folder that holds a header is an include path.
-set(APP_INCLUDE_DIRS ${CMAKE_SOURCE_DIR}/src)
+# Every folder that holds a header is an include path, and only those: headers
+# are always included by bare name (#include "Led.h"), never with a folder.
+set(APP_INCLUDE_DIRS "")
 foreach(src IN LISTS APP_SOURCES)
     if(src MATCHES "\\.h$")
         get_filename_component(dir ${src} DIRECTORY)
@@ -26,6 +27,20 @@ foreach(src IN LISTS APP_SOURCES)
     endif()
 endforeach()
 list(REMOVE_DUPLICATES APP_INCLUDE_DIRS)
+
+# Enforce that rule (and unique header names); fails the configure, and so the
+# build, with file:line of each offending #include. Third-party code is exempt.
+include(${CMAKE_SOURCE_DIR}/cmake/include_rules.cmake)
+check_include_rules(
+    FILES   ${APP_SOURCES}
+    EXCLUDE ${CMAKE_SOURCE_DIR}/src/Os/FreeRTOS-Kernel
+)
+
+# The FreeRTOS kernel (src/Os/FreeRTOS-Kernel, V11.3.3) is picked up by the glob
+# above like any other module: its core .c files, the GCC ARM_CM4F port, and the
+# include/ and port folders as include paths. Only the CM4F port and no
+# portable/MemMang/heap_x.c are kept in the tree (static allocation only), so
+# don't copy other ports or heaps into src/ or they will be compiled too.
 
 add_executable(${PROJECT_NAME} ${APP_SOURCES})
 set_target_properties(${PROJECT_NAME} PROPERTIES SUFFIX ".elf")

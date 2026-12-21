@@ -1,11 +1,24 @@
 # STM32F407 Eval: closed-loop bare-metal workflow
 
 Minimal blinky for the **SEGGER Cortex-M Trace Reference Board** (STM32F407VE, 512 KB flash,
-12 MHz HSE) debugged with a **SEGGER J-Trace PRO**. No HAL or CMSIS: registers only, so the
-whole build is four small source files.
+12 MHz HSE) debugged with a **SEGGER J-Trace PRO**. No HAL or CMSIS: registers only, running on
+**FreeRTOS V11.3.3** with static allocation only (no heap).
 
-What it does: runs on the 16 MHz HSI, toggles LED0..LED2 (PA8..PA10) every 100 ms, and prints
-a heartbeat over RTT (`blink N @ T ms`).
+What it does: runs on the 16 MHz HSI. A 100 ms periodic FreeRTOS task (`BlinkTask`,
+`vTaskDelayUntil`) toggles LED0..LED2 (PA8..PA10) and prints a heartbeat over RTT
+(`blink N @ T ms`).
+
+## FreeRTOS
+
+- Kernel source: `src/Os/FreeRTOS-Kernel` (V11.3.3, MIT), GCC `ARM_CM4F` port.
+- Config: `src/Config/FreeRTOSConfig.h`. `configSUPPORT_STATIC_ALLOCATION 1`,
+  `configSUPPORT_DYNAMIC_ALLOCATION 0`, so no `heap_x.c` is linked. Create tasks, queues,
+  semaphores and timers with the `...Static()` APIs and your own buffers.
+- 1 ms tick from SysTick. FreeRTOS owns SysTick, PendSV and SVC (mapped to the vector
+  names in `startup.c` by `#define`s at the end of the config).
+- Interrupts that call `...FromISR()` APIs must have priority 5..15 (numerically).
+- `src/Os/os_hooks.c`: static memory for the idle and timer tasks, stack overflow trap.
+  `configASSERT` and stack overflow both stop at a `bkpt` in the debugger.
 
 ## Tools
 
@@ -49,7 +62,7 @@ RTT output:
 
 (device `STM32F407VE`, SWD, 4000 kHz), or `JLinkRTTLogger.exe -Device STM32F407VE -If SWD -Speed 4000 -RTTChannel 0 rtt.txt`.
 
-Counters in RAM (`g_blinks`, `g_tick`, see `arm-none-eabi-nm build/debug/stm32f407_blinky.elf`)
+Counters in RAM (`g_blinks`, `xTickCount`, see `arm-none-eabi-nm build/debug/stm32f407_blinky.elf`)
 can be read live with J-Link Commander `mem32`. Read peripheral registers (GPIOA at
 0x40020000) after a halt (`h`), then resume with `g`.
 
@@ -59,9 +72,17 @@ can be read live with J-Link Commander `mem32`. Read peripheral registers (GPIOA
 cmake/arm-none-eabi-gcc.cmake   toolchain file
 linker/STM32F407VE.ld           memory map
 src/Startup/startup.c           vector table, .data/.bss init, FPU enable
-src/main.c                      init + blink loop + RTT heartbeat
-src/Led/Led.c / Led.h           LED GPIO init and toggle
-src/Timer/Timer.c / Timer.h     SysTick 1 ms tick, delay_ms
+src/main.c                      init, 100 ms BlinkTask, start scheduler
+src/Config/FreeRTOSConfig.h     FreeRTOS configuration (static only)
+src/Os/os_hooks.c               idle/timer task memory, stack overflow hook
+src/McuDrv/Led/Led.c / Led.h    LED GPIO init and toggle
+src/Os/FreeRTOS-Kernel          FreeRTOS kernel V11.3.3 + ARM_CM4F port
 src/Segger/rtt.c / rtt.h        minimal SEGGER-RTT-compatible up channel
 scripts/flash.ps1               J-Link flash + reset + go
 ```
+
+Every `.c`/`.h` under `src/` is built, and every folder holding a header is an
+include path. Include project headers by bare name only (`#include "Led.h"`, not
+`#include "Led/Led.h"`), and keep header names unique; the configure step fails
+otherwise (`cmake/include_rules.cmake`). `src/Os/FreeRTOS-Kernel` is exempt from
+the bare-name rule.
