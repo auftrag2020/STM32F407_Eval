@@ -58,8 +58,10 @@ can be read live with J-Link Commander `mem32`. Read peripheral registers (GPIOA
 ```
 cmake/arm-none-eabi-gcc.cmake   toolchain file
 linker/STM32F407VE.ld           memory map
-src/startup.c                   vector table, .data/.bss init, FPU enable
-src/main.c                      SysTick + LED blink + RTT heartbeat
-src/rtt.c / rtt.h               minimal SEGGER-RTT-compatible up channel
+src/Startup/startup.c           vector table, .data/.bss init, FPU enable
+src/main.c                      init + blink loop + RTT heartbeat
+src/Led/Led.c / Led.h           LED GPIO init and toggle
+src/Timer/Timer.c / Timer.h     SysTick 1 ms tick, delay_ms
+src/Segger/rtt.c / rtt.h        minimal SEGGER-RTT-compatible up channel
 scripts/flash.ps1               J-Link flash + reset + go
 ```

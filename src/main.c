@@ -2,7 +2,7 @@
  * Runs on the 16 MHz HSI (reset default). Toggles LEDs every 100 ms and
  * prints a heartbeat over RTT. g_tick / g_blinks can be read by J-Link. */
 #include <stdint.h>
-#include "rtt.h"
+#include "Segger/rtt.h"
 #include "Led/Led.h"
 #include "Timer/Timer.h"
 

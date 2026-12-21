@@ -8,15 +8,35 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(MCU_FLAGS -mcpu=cortex-m4 -mthumb -mfpu=fpv4-sp-d16 -mfloat-abi=hard)
 set(LINKER_SCRIPT ${CMAKE_SOURCE_DIR}/linker/STM32F407VE.ld)
 
-add_executable(${PROJECT_NAME}
-    src/startup.c
-    src/main.c
-    src/rtt.c
-    src/Led/Led.c
-    src/Timer/Timer.c
+# Every .c/.h under src/ is part of the build. The list is re-scanned at each
+# configure; scripts/build.ps1 configures before every build, so adding or
+# moving files needs no edit here. (No CONFIGURE_DEPENDS: with Ninja it adds a
+# glob-check step that is counted in the [n/N] progress but never shown.)
+file(GLOB_RECURSE APP_SOURCES
+    ${CMAKE_SOURCE_DIR}/src/*.c
+    ${CMAKE_SOURCE_DIR}/src/*.h
 )
+
+# Every folder that holds a header is an include path.
+set(APP_INCLUDE_DIRS ${CMAKE_SOURCE_DIR}/src)
+foreach(src IN LISTS APP_SOURCES)
+    if(src MATCHES "\\.h$")
+        get_filename_component(dir ${src} DIRECTORY)
+        list(APPEND APP_INCLUDE_DIRS ${dir})
+    endif()
+endforeach()
+list(REMOVE_DUPLICATES APP_INCLUDE_DIRS)
+
+add_executable(${PROJECT_NAME} ${APP_SOURCES})
 set_target_properties(${PROJECT_NAME} PROPERTIES SUFFIX ".elf")
-target_include_directories(${PROJECT_NAME} PRIVATE src)
+
+# Per-file build report: one OK / WARNING / ERROR line per .c, then the link result.
+set(BUILD_REPORT -DBR_ROOT=${CMAKE_SOURCE_DIR} -P ${CMAKE_SOURCE_DIR}/cmake/build_report.cmake --)
+set_target_properties(${PROJECT_NAME} PROPERTIES
+    C_COMPILER_LAUNCHER "${CMAKE_COMMAND};-DBR_MODE=compile;${BUILD_REPORT}"
+    C_LINKER_LAUNCHER   "${CMAKE_COMMAND};-DBR_MODE=link;${BUILD_REPORT}"
+)
+target_include_directories(${PROJECT_NAME} PRIVATE ${APP_INCLUDE_DIRS})
 
 target_compile_options(${PROJECT_NAME} PRIVATE
     ${MCU_FLAGS}

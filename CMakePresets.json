@@ -20,7 +20,7 @@
     }
   ],
   "buildPresets": [
-    { "name": "debug", "configurePreset": "debug" },
-    { "name": "release", "configurePreset": "release" }
+    { "name": "debug", "configurePreset": "debug", "nativeToolOptions": ["-k", "0"] },
+    { "name": "release", "configurePreset": "release", "nativeToolOptions": ["-k", "0"] }
   ]
 }
