@@ -1,0 +1,11 @@
+{
+  "spec": "SPEC-NNN",
+  "capture_s": 6,
+  "checks": [
+    { "name": "boots",            "type": "contains", "pattern": "FreeRTOS V\\d+\\.\\d+\\.\\d+ up" },
+    { "name": "no assert/fault",  "type": "absent",   "pattern": "ASSERT|HardFault|overflow" },
+    { "name": "some line count",  "type": "count",    "pattern": "^TAG ", "min": 10 },
+    { "name": "some period",      "type": "period",   "pattern": "^TAG (?<n>\\d+) @ (?<t>\\d+) ms", "expected_ms": 100, "tolerance_ms": 1, "min_samples": 20 },
+    { "name": "some value limit", "type": "max",      "pattern": "value=(?<v>\\d+)", "max": 0 }
+  ]
+}

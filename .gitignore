@@ -1,3 +1,4 @@
 build/
 *.jlink.log
 .vscode/.browse*
+.claude/settings.local.json

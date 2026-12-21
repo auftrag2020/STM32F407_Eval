@@ -44,8 +44,13 @@ void rtt_init(void)
     memcpy(_SEGGER_RTT.id, "SEGGER", 6);
 }
 
+/* Safe to call from any task or ISR: interrupts are masked (PRIMASK) for the
+ * copy, so two writers never interleave. Restores the previous PRIMASK state. */
 void rtt_write(const char *data, size_t len)
 {
+    uint32_t primask;
+    __asm volatile("mrs %0, primask\n cpsid i" : "=r"(primask) :: "memory");
+
     rtt_ring_t *r = &_SEGGER_RTT.up[0];
     uint32_t wr = r->wr_off;
     while (len--) {
@@ -57,6 +62,8 @@ void rtt_write(const char *data, size_t len)
     }
     __asm volatile("dmb" ::: "memory");
     r->wr_off = wr;
+
+    __asm volatile("msr primask, %0" :: "r"(primask) : "memory");
 }
 
 void rtt_puts(const char *s)

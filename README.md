@@ -53,9 +53,29 @@ Output: `build/debug/stm32f407_blinky.elf`, `.hex`, `.bin`, `.map`.
 
 Programs the hex over SWD, resets, and starts the core.
 
+## printf and the RTT terminal
+
+`printf`, `puts`, `putchar` (and `snprintf`/`vsnprintf`) are provided by
+`src/Segger/rtt_printf.c` and print over RTT through the J-Trace, with no UART or extra wires.
+Just `#include <stdio.h>` and call `printf("x = %d\r\n", x);` from any task. Use `\r\n`
+line ends. No `%f` (no floats); at most 127 characters per call. No C-library heap is linked.
+
+To see the output on the PC:
+
+```powershell
+.\scripts\monitor.ps1
+```
+
+This opens SEGGER **J-Link RTT Viewer**, auto-connected to `STM32F407VE` over USB (SWD,
+4000 kHz). It has a tab per RTT channel, keyboard input and logging.
+
+`.\scripts\monitor.ps1 -Putty` uses PuTTY instead: it starts the J-Link GDB server in the
+background (without halting or resetting the board) and opens PuTTY on its RTT telnet port
+`127.0.0.1:19021` (Raw). Closing PuTTY stops the server.
+
 ## Check it runs
 
-RTT output:
+Other RTT viewers:
 
 ```powershell
 & "C:\Program Files\SEGGER\JLink_V818\JLinkRTTViewer.exe"
@@ -82,7 +102,15 @@ src/Os/os_tasks.c / os_tasks.h  periodic tasks 1 ms/10 ms/100 ms/1 s, overrun co
 src/McuDrv/Gpio/Gpio.c / Gpio.h GPIO driver: output init, write, toggle (atomic BSRR)
 src/Os/FreeRTOS-Kernel          FreeRTOS kernel V11.3.3 + ARM_CM4F port
 src/Segger/rtt.c / rtt.h        minimal SEGGER-RTT-compatible up channel
+src/Segger/rtt_printf.c         printf/puts/putchar/snprintf over RTT, no heap
 scripts/flash.ps1               J-Link flash + reset + go
+scripts/monitor.ps1             RTT terminal for printf output (RTT Viewer, or -Putty)
+scripts/hil_test.ps1            HIL gate: flash, capture RTT, check a spec's .hil.json
+specs/                          feature specs (SPEC-NNN-*.md) + HIL checks (*.hil.json)
+CLAUDE.md                       rules Claude follows in this repo
+.claude/agents/                 Claude agents (roles): firmware-dev, hil-tester, reviewer
+.claude/skills/                 Claude skills (procedures): build-flash, hil-test, rtt-monitor
+.claude/settings.json           commands Claude may run without asking
 ```
 
 Every `.c`/`.h` under `src/` is built, and every folder holding a header is an
@@ -90,3 +118,32 @@ include path. Include project headers by bare name only (`#include "Led.h"`, not
 `#include "Led/Led.h"`), and keep header names unique; the configure step fails
 otherwise (`cmake/include_rules.cmake`). `src/Os/FreeRTOS-Kernel` is exempt from
 the bare-name rule.
+
+## Spec-driven work with Claude
+
+Write *what* you want as a spec, and let Claude implement and verify it on the board.
+
+| File type | Folder | Meaning |
+|-----------|--------|---------|
+| Spec | `specs/SPEC-NNN-<slug>.md` | what must be built: requirements R1.., acceptance criteria AC1.. |
+| HIL checks | `specs/SPEC-NNN-<slug>.hil.json` | how the board proves it: regex checks on RTT output |
+| Agent | `.claude/agents/<name>.md` | a role (who): own prompt, tools, model |
+| Skill | `.claude/skills/<name>/SKILL.md` | a procedure (how): build, flash, test steps |
+| Rules | `CLAUDE.md` | project rules and definition of done, read by every session and agent |
+
+Workflow:
+
+1. Copy `specs/_TEMPLATE.md` and `specs/_TEMPLATE.hil.json` to `specs/SPEC-NNN-<slug>.*` and
+   fill them in.
+2. Ask Claude: "Implement specs/SPEC-NNN-<slug>.md". Following `CLAUDE.md`, it delegates to
+   `firmware-dev` (code + build), `hil-tester` (runs the gate on the board) and `reviewer`,
+   loops until the gate passes, and commits on a `spec/SPEC-NNN-<slug>` branch.
+3. The gate by hand:
+   ```powershell
+   .\scripts\hil_test.ps1 -Spec specs\SPEC-001-blink-100ms.hil.json -Build
+   ```
+   Exit 0 = PASS, 1 = FAIL, 2 = setup error (probe missing). Capture and report go to
+   `build\hil\`.
+
+Agents and skills that should apply to *every* project (not just this repo) go in
+`C:\Users\<you>\.claude\agents\` and `C:\Users\<you>\.claude\skills\` instead.

@@ -1,0 +1,11 @@
+{
+  "spec": "SPEC-001",
+  "capture_s": 6,
+  "checks": [
+    { "name": "boots",              "type": "contains", "pattern": "FreeRTOS V\\d+\\.\\d+\\.\\d+ up" },
+    { "name": "no assert/fault",    "type": "absent",   "pattern": "ASSERT|HardFault|overflow" },
+    { "name": "T100 period 100 ms", "type": "period",   "pattern": "^T100 (?<n>\\d+) @ (?<t>\\d+) ms$", "expected_ms": 100, "tolerance_ms": 1, "min_samples": 40 },
+    { "name": "T100 rate",          "type": "count",    "pattern": "^T100 \\d+ @ \\d+ ms$", "min": 40 },
+    { "name": "no 100 ms overruns", "type": "max",      "pattern": "^overruns .*100ms=(?<v>\\d+)", "max": 0 }
+  ]
+}
