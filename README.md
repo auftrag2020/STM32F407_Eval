@@ -75,10 +75,11 @@ linker/STM32F407VE.ld           memory map
 src/Startup/startup.c           vector table, .data/.bss init, FPU enable
 src/main.c                      init, create tasks, start scheduler
 src/App/App.c / App.h           App_Task1ms/10ms/100ms/1s bodies (LED1/2 100 ms, LED3 1 s)
+src/App/Led/Led.c / Led.h       board LEDs LED1..3 -> GPIO pins, on/off/toggle
 src/Config/FreeRTOSConfig.h     FreeRTOS configuration (static only)
 src/Os/os_hooks.c               idle/timer task memory, stack overflow hook
 src/Os/os_tasks.c / os_tasks.h  periodic tasks 1 ms/10 ms/100 ms/1 s, overrun counters
-src/McuDrv/Led/Led.c / Led.h    LED1..3 init, set, toggle (atomic BSRR)
+src/McuDrv/Gpio/Gpio.c / Gpio.h GPIO driver: output init, write, toggle (atomic BSRR)
 src/Os/FreeRTOS-Kernel          FreeRTOS kernel V11.3.3 + ARM_CM4F port
 src/Segger/rtt.c / rtt.h        minimal SEGGER-RTT-compatible up channel
 scripts/flash.ps1               J-Link flash + reset + go
