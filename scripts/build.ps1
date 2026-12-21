@@ -104,23 +104,26 @@ function Format-BuildLine {
 
 Push-Location $root
 $timer = [System.Diagnostics.Stopwatch]::StartNew()   # clean + configure + build
+$failure = $null   # set to a message when configure or build fails
 try {
     if ($Rebuild -and (Test-Path "build\$Preset")) { Remove-Item -Recurse -Force "build\$Preset" }
     # Configure every time (~0.1 s once cached): this re-scans src/ for added or
     # moved files. Its output is shown only if it fails.
     $configLog = cmd /c "cmake --preset $Preset 2>&1"
-    if ($LASTEXITCODE -ne 0) { $configLog | Write-Host; throw "CMake configure failed" }
+    if ($LASTEXITCODE -ne 0) { $configLog | Write-Host; $failure = "CMake configure failed"; return }
     Write-Host ("{0} ({1})" -f $(if ($Rebuild) { "Full rebuild" } else { "Incremental build" }), $Preset) -ForegroundColor Cyan
     # Run the build through cmd so stderr merges into stdout without PowerShell
     # turning it into error records, and format it line by line.
     cmd /c "cmake --build --preset $Preset 2>&1" | Format-BuildLine
-    if ($LASTEXITCODE -ne 0) { throw "Build failed" }
+    if ($LASTEXITCODE -ne 0) { $failure = "Build failed"; return }
     Write-Host "Built build\$Preset\stm32f407_blinky.hex" -ForegroundColor Green
 } finally {
     $timer.Stop()
     $secs = $timer.Elapsed.TotalSeconds.ToString("0.00", [Globalization.CultureInfo]::InvariantCulture)
     Write-Host "Total build time: $secs s" -ForegroundColor Cyan
     Pop-Location
+    # One red line instead of a PowerShell exception trace; exit code 1 for callers.
+    if ($failure) { Write-Host $failure -ForegroundColor Red; exit 1 }
 }
 
 if ($Flash) { & (Join-Path $PSScriptRoot "flash.ps1") -Preset $Preset }
