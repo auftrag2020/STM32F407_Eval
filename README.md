@@ -5,8 +5,8 @@ Minimal blinky for the **SEGGER Cortex-M Trace Reference Board** (STM32F407VE, 5
 **FreeRTOS V11.3.3** with static allocation only (no heap).
 
 What it does: runs on the 16 MHz HSI with four periodic FreeRTOS tasks (1 ms, 10 ms,
-100 ms, 1 s; `src/Os/os_tasks.c`). The 100 ms task blinks LED1 (PA8) and LED2 (PA9)
-in anti-phase; the 1 s task toggles LED3 (PA10) and prints a heartbeat over RTT
+100 ms, 1 s; `src/Os/os_tasks.c`). The 100 ms task toggles LED3 (PA10); the 1 s task
+toggles LED1 (PA8) and LED2 (PA9) in anti-phase and prints a heartbeat over RTT
 (`blink N @ T ms`). LED1..LED3 are silkscreen LED0..LED2 on the board.
 
 ## FreeRTOS
@@ -121,7 +121,7 @@ cmake/arm-none-eabi-gcc.cmake   toolchain file
 linker/STM32F407VE.ld           memory map
 src/Startup/startup.c           vector table, .data/.bss init, FPU enable
 src/main.c                      init, create tasks, start scheduler
-src/App/App.c / App.h           App_Task1ms/10ms/100ms/1s bodies (LED1/2 100 ms, LED3 1 s)
+src/App/App.c / App.h           App_Task1ms/10ms/100ms/1s bodies (LED3 100 ms, LED1/2 1 s)
 src/App/Led/Led.c / Led.h       board LEDs LED1..3 -> GPIO pins, on/off/toggle
 src/Config/FreeRTOSConfig.h     FreeRTOS configuration (static only)
 src/Os/os_hooks.c               idle/timer task memory, stack overflow hook

@@ -1,7 +1,7 @@
 /* STM32F407 on FreeRTOS (static allocation only), bare-metal registers, no HAL.
  * Runs on the 16 MHz HSI (reset default). Four periodic tasks (1 ms, 10 ms,
  * 100 ms, 1 s, see os_tasks.c) call the App_TaskXxx() functions in App.c; the
- * 1 s task toggles the LEDs and prints a heartbeat over RTT. */
+ * 100 ms and 1 s tasks toggle the LEDs, and the 1 s task prints a heartbeat over RTT. */
 #include <stdint.h>
 #include "FreeRTOS.h"
 #include "task.h"
