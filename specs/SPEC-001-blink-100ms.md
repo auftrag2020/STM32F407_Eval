@@ -2,22 +2,22 @@
 
 | Field    | Value |
 |----------|-------|
-| Status   | Implemented (HIL gate not yet run: probe disconnected) |
+| Status   | Implemented (LED rates swapped 2026-12-25; HIL gate not yet rerun: probe disconnected) |
 | Owner    | Siwei |
 | Depends  | none (FreeRTOS periodic task runner in `src/Os/os_tasks.c`) |
 | HIL file | `specs/SPEC-001-blink-100ms.hil.json` |
 
 ## Goal
 
-Blink LED1 and LED2 from a fixed 100 ms FreeRTOS task, without busy-wait
-delays, and make the timing observable over RTT so the HIL gate can check it.
+Blink LED3 from a fixed 100 ms FreeRTOS task, and LED1 and LED2 from the 1 s
+task, without busy-wait delays, and make the timing observable over RTT so the HIL gate can check it.
 
 ## Requirements
 
 - **R1** The FreeRTOS task `Task100ms` shall call `App_Task100ms()` every 100 ms,
   using `xTaskDelayUntil` (no `delay_ms`, no busy waiting).
-- **R2** `App_Task100ms()` shall toggle LED1 and LED2. They start in opposite
-  states, so they blink in anti-phase.
+- **R2** `App_Task100ms()` shall toggle LED3. `App_Task1s()` shall toggle LED1 and
+  LED2. They start in opposite states, so they blink in anti-phase.
 - **R3** Each activation shall print one RTT line `T100 <n> @ <t> ms`, where `<n>`
   counts activations from 1 and `<t>` is the FreeRTOS tick time in ms.
 - **R4** The 1 s task shall print `overruns 1ms=<a> 10ms=<b> 100ms=<c> 1s=<d>`
@@ -45,7 +45,7 @@ delays, and make the timing observable over RTT so the HIL gate can check it.
 | AC3 | Task100ms period is 100 ms +- 1 ms over >= 40 consecutive activations | HIL: `T100 period 100 ms` |
 | AC4 | About 10 T100 lines per second captured (>= 40 in 6 s) | HIL: `T100 rate` |
 | AC5 | Overrun counter of the 100 ms task stays 0 | HIL: `no 100 ms overruns` |
-| AC6 | LED1 and LED2 visibly blink in anti-phase at 5 Hz | manual (look at the board) |
+| AC6 | LED3 visibly blinks at 5 Hz; LED1 and LED2 swap every 1 s in anti-phase | manual (look at the board) |
 | AC7 | Builds with 0 warnings | build |
 
 ## Out of scope

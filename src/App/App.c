@@ -8,7 +8,7 @@
 #include "Led.h"
 #include "os_tasks.h"
 
-volatile uint32_t g_blinks; /* LED3 toggles (1 s heartbeat), readable via J-Link */
+volatile uint32_t g_blinks; /* 1 s heartbeats (LED1/LED2 toggles), readable via J-Link */
 
 void App_Init(void)
 {
@@ -28,21 +28,22 @@ void App_Task10ms(void)
 
 static uint32_t s_t100_count; /* Task100ms activations */
 
-/* LED1 and LED2 blink in anti-phase: one on while the other is off.
+/* LED3 toggles every 100 ms.
  * SPEC-001: one "T100 <n> @ <ms> ms" trace line per toggle, for the HIL gate. */
 void App_Task100ms(void)
 {
-    Led_Toggle(LED1);
-    Led_Toggle(LED2);
+    Led_Toggle(LED3);
     s_t100_count++;
     printf("T100 %lu @ %lu ms\r\n", (unsigned long)s_t100_count,
            (unsigned long)(xTaskGetTickCount() * portTICK_PERIOD_MS));
 }
 
-/* LED3 blinks once per second; heartbeat over RTT. */
+/* LED1 and LED2 toggle every second in anti-phase: one on while the other is off.
+ * Heartbeat over RTT. */
 void App_Task1s(void)
 {
-    Led_Toggle(LED3);
+    Led_Toggle(LED1);
+    Led_Toggle(LED2);
     g_blinks++;
     printf("blink %lu @ %lu ms, stack free %lu words\r\n",
            (unsigned long)g_blinks,
