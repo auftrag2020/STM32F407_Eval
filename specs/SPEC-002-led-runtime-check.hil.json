@@ -1,0 +1,19 @@
+{
+  "spec": "SPEC-002",
+  "capture_s": 15,
+  "checks": [
+    { "name": "boots exactly once",    "type": "count",    "pattern": "FreeRTOS V\\d+\\.\\d+\\.\\d+ up", "min": 1, "max": 1 },
+    { "name": "no assert/fault",       "type": "absent",   "pattern": "ASSERT|HardFault|overflow" },
+    { "name": "1 s period",            "type": "period",   "pattern": "^blink (?<n>\\d+) @ (?<t>\\d+) ms, stack free \\d+ words$", "expected_ms": 1000, "tolerance_ms": 1, "min_samples": 13 },
+    { "name": "100 ms period",         "type": "period",   "pattern": "^T100 (?<n>\\d+) @ (?<t>\\d+) ms$", "expected_ms": 100, "tolerance_ms": 1, "min_samples": 130 },
+    { "name": "LED1/LED2 reported",    "type": "count",    "pattern": "^LEDS \\d+ LED1=[01] LED2=[01]$", "min": 13 },
+    { "name": "LED1/LED2 opposite",    "type": "absent",   "pattern": "^LEDS \\d+ (LED1=0 LED2=0|LED1=1 LED2=1)$" },
+    { "name": "LED1 toggles each 1 s", "type": "absent",   "pattern": "^LEDS (\\d*[13579] LED1=1|\\d*[02468] LED1=0) LED2=[01]$" },
+    { "name": "LED3 reported",         "type": "count",    "pattern": "^LED3 \\d+ = [01]$", "min": 130 },
+    { "name": "LED3 toggles each 100 ms", "type": "absent", "pattern": "^LED3 (\\d*[13579] = 0|\\d*[02468] = 1)$" },
+    { "name": "no 1 ms overruns",      "type": "max",      "pattern": "^overruns 1ms=(?<v>\\d+) ", "max": 0 },
+    { "name": "no 10 ms overruns",     "type": "max",      "pattern": "^overruns .* 10ms=(?<v>\\d+) ", "max": 0 },
+    { "name": "no 100 ms overruns",    "type": "max",      "pattern": "^overruns .* 100ms=(?<v>\\d+) ", "max": 0 },
+    { "name": "no 1 s overruns",       "type": "max",      "pattern": "^overruns .* 1s=(?<v>\\d+)$", "max": 0 }
+  ]
+}

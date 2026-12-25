@@ -176,5 +176,12 @@ Workflow:
    Exit 0 = PASS, 1 = FAIL, 2 = setup error (probe missing). Capture and report go to
    `build\hil\`.
 
+`specs/SPEC-002-led-runtime-check.hil.json` is the runtime check of the whole demo: it reads
+the printf output through the J-Trace and checks the rates and on/off states of LED1..LED3
+and the overruns of all four tasks. The times are the chip's own, so it cannot tell a slow
+clock from a correct one, and it cannot see whether an LED really lights up.
+Windows: `.\scripts\hil_test.ps1 -Spec specs\SPEC-002-led-runtime-check.hil.json -Build`.
+Linux: `./scripts/hil_test.sh -s specs/SPEC-002-led-runtime-check.hil.json -b`.
+
 Agents and skills that should apply to *every* project (not just this repo) go in
 `C:\Users\<you>\.claude\agents\` and `C:\Users\<you>\.claude\skills\` instead.
