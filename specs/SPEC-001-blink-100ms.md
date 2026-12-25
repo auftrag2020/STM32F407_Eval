@@ -2,7 +2,7 @@
 
 | Field    | Value |
 |----------|-------|
-| Status   | Implemented (LED rates swapped 2026-12-25; HIL gate not yet rerun: probe disconnected) |
+| Status   | Verified on the board 2026-12-25, after the LED rate swap (HIL checks pass; AC6 is manual, LED states are checked by SPEC-002) |
 | Owner    | Siwei |
 | Depends  | none (FreeRTOS periodic task runner in `src/Os/os_tasks.c`) |
 | HIL file | `specs/SPEC-001-blink-100ms.hil.json` |
