@@ -5,6 +5,9 @@ description: Run the hardware-in-the-loop gate for a spec - flash the board, cap
 
 # HIL gate
 
+On Linux use: `./scripts/hil_test.sh -s specs/SPEC-NNN-<slug>.hil.json -b` (`-n` no flash, `-r <capture>` offline).
+Same meaning, output and exit codes as the Windows commands below.
+
 ## Run
 
 ```
