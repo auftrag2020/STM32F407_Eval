@@ -38,7 +38,13 @@ is done, a **spec** is *what* must be true when it is done.
 | HIL gate | `.\scripts\hil_test.ps1 -Spec specs\<spec>.hil.json [-Build] [-NoFlash]` | exit 0 PASS, 1 FAIL, 2 setup error; log in `build\hil\` |
 | Watch output (human) | `.\scripts\monitor.ps1` | opens J-Link RTT Viewer |
 
-Run scripts with `powershell -NoProfile -ExecutionPolicy Bypass -File <script> ...`
+On Linux use the twins, with tools from `toolchain/` (filled by `./scripts/setup_linux.sh`,
+not in git): `./scripts/build.sh -i|-r [-f]`, `./scripts/flash.sh`,
+`./scripts/hil_test.sh -s specs/<spec>.hil.json [-b] [-n]`, `./scripts/monitor.sh`. Same
+output files and exit codes. Flashing uses OpenOCD, or J-Link if `toolchain/jlink` exists.
+Change a `.ps1` and its `.sh` twin together.
+
+On Windows, run scripts with `powershell -NoProfile -ExecutionPolicy Bypass -File <script> ...`
 when calling them from a tool. A HIL exit code 2 (no probe, no power) is an
 environment problem: report it, never "fix" it in code.
 

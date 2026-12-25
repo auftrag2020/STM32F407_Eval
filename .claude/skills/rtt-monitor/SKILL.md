@@ -8,6 +8,9 @@ description: Read the board's printf/RTT output - capture it to a file for analy
 The firmware prints with `printf` (`src/Segger/rtt_printf.c`) into the SEGGER RTT buffer,
 channel 0. The J-Trace reads it while the CPU runs; no UART is involved.
 
+On Linux use: `./scripts/rtt_openocd.sh 5 > build/rtt_capture.txt` to capture 5 s, `./scripts/monitor.sh` for a human.
+Same meaning, output and exit codes as the Windows commands below.
+
 ## Capture to a file (for Claude)
 
 ```

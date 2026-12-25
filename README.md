@@ -29,7 +29,9 @@ in anti-phase; the 1 s task toggles LED3 (PA10) and prints a heartbeat over RTT
 | CMake + Ninja | 4.3 (bundled with Visual Studio) | `...\Common7\IDE\CommonExtensions\Microsoft\CMake\` |
 | SEGGER J-Link Software | V8.18 | `C:\Program Files\SEGGER\JLink_V818` |
 
-Put those three `bin` folders on `PATH` (or set `ARM_GCC_ROOT` for the compiler).
+On Linux, see [Linux](#linux) below: nothing to install by hand.
+
+On Windows, put those three `bin` folders on `PATH` (or set `ARM_GCC_ROOT` for the compiler).
 
 ## Build
 
@@ -52,6 +54,31 @@ Output: `build/debug/stm32f407_blinky.elf`, `.hex`, `.bin`, `.map`.
 ```
 
 Programs the hex over SWD, resets, and starts the core.
+
+## Linux
+
+Same project, same steps, with `.sh` scripts next to the `.ps1` ones (64-bit x86, tested on
+Ubuntu 24.04). All tools live in `toolchain/` inside this folder. It is not in git; the
+setup script fills it with the same GCC and CMake versions as on Windows.
+
+| Step | Windows | Linux |
+|------|---------|-------|
+| Get the tools (once) | install them, see Tools | `./scripts/setup_linux.sh` |
+| Incremental build | `.\scripts\build.ps1 -i` | `./scripts/build.sh -i` |
+| Rebuild | `.\scripts\build.ps1 -r` | `./scripts/build.sh -r` |
+| Release build | `-Preset release` | `-p release` |
+| Build and flash | `.\scripts\build.ps1 -i -f` | `./scripts/build.sh -i -f` |
+| Flash and run | `.\scripts\flash.ps1` | `./scripts/flash.sh` |
+| HIL gate | `.\scripts\hil_test.ps1 -Spec <file> -Build` | `./scripts/hil_test.sh -s <file> -b` |
+| Watch printf output | `.\scripts\monitor.ps1` | `./scripts/monitor.sh` |
+
+- **Flashing** uses OpenOCD through the J-Trace and reads the flash back to verify it.
+  If the SEGGER J-Link software is in `toolchain/jlink`, the scripts use that instead. It is
+  optional: download `JLink_Linux_V818_x86_64.tgz` from segger.com into `~/Downloads` and run
+  `setup_linux.sh` again.
+- **In a VMware VM**, hand the probe to Linux first: VM > Removable Devices > SEGGER J-Trace >
+  Connect. `lsusb | grep 1366` then shows it.
+- `source scripts/env.sh` puts the tools on `PATH` for use by hand (gdb, nm, openocd).
 
 ## printf and the RTT terminal
 
@@ -104,6 +131,10 @@ src/Os/FreeRTOS-Kernel          FreeRTOS kernel V11.3.3 + ARM_CM4F port
 src/Segger/rtt.c / rtt.h        minimal SEGGER-RTT-compatible up channel
 src/Segger/rtt_printf.c         printf/puts/putchar/snprintf over RTT, no heap
 scripts/flash.ps1               J-Link flash + reset + go
+scripts/*.sh                    Linux versions of the .ps1 scripts (see Linux above)
+scripts/setup_linux.sh          download the Linux tools into toolchain/
+scripts/openocd.cfg             OpenOCD setup: J-Trace, SWD, STM32F4
+toolchain/                      Linux tools (not in git)
 scripts/monitor.ps1             RTT terminal for printf output (RTT Viewer, or -Putty)
 scripts/hil_test.ps1            HIL gate: flash, capture RTT, check a spec's .hil.json
 specs/                          feature specs (SPEC-NNN-*.md) + HIL checks (*.hil.json)

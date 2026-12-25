@@ -5,6 +5,9 @@ description: Build the STM32F407 firmware with Arm GCC/CMake/Ninja and flash it 
 
 # Build and flash
 
+On Linux use: `./scripts/build.sh -i` (or `-r`), `./scripts/flash.sh`, or both: `./scripts/build.sh -i -f`.
+Same meaning, output and exit codes as the Windows commands below.
+
 ## Build
 
 ```
